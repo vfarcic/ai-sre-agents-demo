@@ -596,44 +596,6 @@
         }
       }
     },
-    "opencode@2.4.1": {
-      "last_modified": "2026-12-01T11:01:33Z",
-      "resolved": "github:NixOS/nixpkgs/0239e8531fa85b5e6c75eb4bac462c20a9aae230#opencode",
-      "source": "devbox-search",
-      "version": "2.4.1",
-      "systems": {
-        "aarch64-darwin": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/a5mqccw5988wxphhjmp6sslid1fb7qgy-opencode-2.4.1",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/a5mqccw5988wxphhjmp6sslid1fb7qgy-opencode-2.4.1"
-        },
-        "aarch64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/32q6dni25xs8k28m8lkgn85jq9jflhva-opencode-2.4.1",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/32q6dni25xs8k28m8lkgn85jq9jflhva-opencode-2.4.1"
-        },
-        "x86_64-linux": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/cxypk2rw7gkmbpn9k6am2b0qzmh8mwxr-opencode-2.4.1",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/cxypk2rw7gkmbpn9k6am2b0qzmh8mwxr-opencode-2.4.1"
-        }
-      }
-    },
     "python@3.13": {
       "last_modified": "2026-12-17T07:46:21Z",
       "plugin_version": "0.0.5",

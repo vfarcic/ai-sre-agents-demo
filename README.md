@@ -16,7 +16,7 @@ Both are reached through a Gateway API route (Envoy Gateway), a traffic generato
 ## What you need
 
 - Docker, with at least 8 GB of memory for it.
-- [Devbox](https://www.jetify.com/devbox). `devbox shell` brings every CLI at the version used in the videos. Without Devbox, install the tools listed in `devbox.json` yourself.
+- [Devbox](https://www.jetify.com/devbox). `devbox shell` brings every CLI at the version used in the videos. Without Devbox, install the tools listed in `devbox.json` and `scripts/install-tools.sh` yourself.
 - One cloud account for the `reports` database:
 
 | `PROVIDER` | Before `./setup.sh` |
@@ -51,15 +51,36 @@ It deletes the cloud database first (Crossplane removes it, with its network), t
 
 | Agent | Install | Needs |
 |---|---|---|
-| [HolmesGPT](https://holmesgpt.dev) | `./tools/holmes/setup.sh` | `OPENAI_API_KEY` |
+| [HolmesGPT](https://holmesgpt.dev) | `./tools/holmes/setup.sh` | the key for `HOLMES_MODEL` (default `openai/gpt-6.2-sol`, so `OPENAI_API_KEY`) |
 
 More agents join this repo as their videos are made.
+
+## Using the agents through OpenCode
+
+The videos use the agents the way most of us already work: through a coding agent, here [OpenCode](https://opencode.ai) (any provider: `opencode auth login`, then pick a model with `--model` or `/models`). `agents/` has two setups to compare:
+
+| Folder | What OpenCode can reach |
+|---|---|
+| `agents/direct/` | the cluster itself, through `KUBECONFIG`, plus Prometheus on `localhost:9090` |
+| `agents/holmes/` | only HolmesGPT's API on `localhost:30080` (`HOLMES_URL`, `HOLMES_API_KEY` in `.env`), through the `holmesgpt` skill and `holmes-chat.sh`. No kubeconfig |
+
+Copy the folders outside this repo first, and run `opencode` from inside one of them, so it picks up that folder's `opencode.json`, `AGENTS.md` and skills. Inside the repo, OpenCode treats the whole repo as its project and can read the scripts in `scenarios/` that caused the failure.
+
+```sh
+cp -R agents ~/ai-sre-agents-workspace
+
+cd ~/ai-sre-agents-workspace/holmes # or direct
+
+opencode
+```
 
 HolmesGPT's files, in `tools/holmes/`:
 
 | File | What it is |
 |---|---|
-| `values.yaml` | Helm values: model, Prometheus, operator |
+| `setup.sh` | installs the chart (model from `HOLMES_MODEL`), exposes the API on `localhost:30080`, writes the API key to `.env` |
+| `values.yaml` | Helm values: Prometheus, operator |
+| `api-nodeport.yaml` | the API as a NodePort Service, which `kind.yaml` maps to `localhost:30080` |
 | `values-crds.yaml` | read access to CloudNativePG, Crossplane and Envoy Gateway resources |
 | `values-remediation.yaml` | the remediation MCP server (can change the cluster) |
 | `cli-config.yaml` | CLI config (Prometheus through a port-forward on 9090) |
@@ -79,6 +100,7 @@ HolmesGPT's files, in `tools/holmes/`:
 | `kubernetes/` | apps, databases, Gateway API, traffic generator |
 | `crossplane/` | providers and the `SQL` composition (from [crossplane-sql](https://github.com/vfarcic/crossplane-sql)) |
 | `tools/<agent>/` | each agent's install script and configuration |
+| `agents/` | OpenCode setups: direct cluster access, or HolmesGPT only |
 | `scenarios/` | the failures: `s<n>-inject.sh` breaks, `s<n>-reset.sh` repairs |
 | `scripts/` | helpers that run a scenario and collect what the agents said |
 | `eks/` | the EKS cluster for the AWS Ops Agent video |

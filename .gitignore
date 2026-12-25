@@ -12,3 +12,4 @@ indexes-before.txt
 .env
 gcp-creds.json
 azure-creds.json
+.holmes-conversation.json

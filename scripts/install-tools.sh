@@ -5,6 +5,7 @@ HOLMES_VERSION=0.50.0
 K8SGPT_VERSION=0.4.41
 KUBE_Q_VERSION=1.9.0
 KAGENT_VERSION=1.1.1
+OPENCODE_VERSION=2.6.7
 BIN=$PWD/.bin
 mkdir -p $BIN
 OS=$(uname -s); ARCH=$(uname -m)
@@ -34,5 +35,18 @@ if [ ! -x $BIN/kagent ]; then
     [ "$ARCH" = x86_64 ] && GOARCH=amd64; [ "$ARCH" = aarch64 ] && GOARCH=arm64
     curl -sSfL -o $BIN/kagent https://github.com/kagent-dev/kagent/releases/download/v$KAGENT_VERSION/kagent-$GOOS-$GOARCH
     chmod +x $BIN/kagent
+fi
+if [ ! -x $BIN/opencode ] || [ "$($BIN/opencode --version 2>/dev/null)" != "opencode v$OPENCODE_VERSION" ]; then
+    case "$OS-$ARCH" in
+        Darwin-arm64) OC=darwin-arm64.zip ;;
+        Darwin-x86_64) OC=darwin-x64.zip ;;
+        Linux-x86_64) OC=linux-x64.tar.gz ;;
+        Linux-aarch64) OC=linux-arm64.tar.gz ;;
+    esac
+    URL=https://github.com/anomalyco/opencode/releases/download/v$OPENCODE_VERSION/opencode-$OC
+    case $OC in
+        *.zip) curl -sSfL -o /tmp/opencode.zip $URL && unzip -q -o /tmp/opencode.zip -d $BIN && rm /tmp/opencode.zip ;;
+        *) curl -sSfL $URL | tar xz -C $BIN opencode ;;
+    esac
 fi
 [ "$OS" = Darwin ] && xattr -dr com.apple.quarantine $BIN 2>/dev/null || true

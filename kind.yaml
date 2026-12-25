@@ -2,3 +2,9 @@ kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
   - role: control-plane
+    # HolmesGPT's API (a NodePort Service, see tools/holmes/setup.sh) on localhost:30080, so an
+    # agent can reach it without a kubeconfig. In a real cluster, that's your Ingress or Gateway.
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+        listenAddress: 127.0.0.1

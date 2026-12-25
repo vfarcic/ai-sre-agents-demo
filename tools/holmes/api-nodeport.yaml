@@ -1,0 +1,16 @@
+# HolmesGPT's API on node port 30080, which kind.yaml maps to localhost:30080. Agents reach it
+# there with the API key, no kubeconfig needed. In a real cluster, use your Ingress or Gateway.
+apiVersion: v1
+kind: Service
+metadata:
+  name: holmes-api
+  namespace: holmes
+spec:
+  type: NodePort
+  selector:
+    app: holmes
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5050
+      nodePort: 30080

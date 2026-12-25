@@ -1,14 +1,7 @@
-# Without MODEL, the server and its checks fall back to Holmes' built-in default model,
-# whatever modelList says.
-additionalEnvVars:
-  - name: MODEL
-    value: openai/gpt-6.2-sol
+# The model comes from MODEL, set by tools/holmes/setup.sh from HOLMES_MODEL. Without it, the
+# server and its checks fall back to HolmesGPT's built-in default model.
 extraEnvVarsSecrets:
   - holmes-llm-keys
-modelList:
-  gpt-6.2-sol:
-    model: openai/gpt-6.2-sol
-    api_key: envRef:OPENAI_API_KEY
 toolsets:
   prometheus/metrics:
     enabled: true
@@ -16,3 +9,10 @@ toolsets:
       prometheus_url: http://kube-prometheus-stack-prometheus.monitoring:9090
 operator:
   enabled: true
+# The chart only lets Robusta's runner and the operator reach the API. Agents come in through
+# node port 30080 (see api-nodeport.yaml), so allow any source; the API key still applies.
+# In a real cluster, allow only your Ingress or Gateway.
+networkPolicy:
+  additionalIngressRules:
+    - ipBlock:
+        cidr: 0.0.0.0/0
