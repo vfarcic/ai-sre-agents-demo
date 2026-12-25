@@ -33,6 +33,13 @@ helm upgrade --install holmes holmes \
 
 kubectl apply --filename tools/holmes/api-nodeport.yaml
 
+# The API answers on localhost:30080 a few seconds after the pod is ready.
+for i in $(seq 30); do
+    curl -s -o /dev/null --max-time 3 http://localhost:30080/healthz && break
+    [ $i -eq 30 ] && { echo "HolmesGPT API not answering on localhost:30080"; exit 1; }
+    sleep 5
+done
+
 HOLMES_API_KEY=$(kubectl --namespace holmes get secret holmes-holmes-api-auth \
     --output jsonpath='{.data.apiKey}' | base64 -d)
 
