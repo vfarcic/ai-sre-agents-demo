@@ -1,0 +1,8 @@
+model: openai/gpt-6.2-sol
+custom_skill_paths:
+  - tools/holmes/skills
+toolsets:
+  prometheus/metrics:
+    enabled: true
+    config:
+      prometheus_url: http://localhost:9090

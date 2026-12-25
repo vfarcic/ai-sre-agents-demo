@@ -1,0 +1,206 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  namespace: apps
+  labels:
+    app: orders
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: orders
+  template:
+    metadata:
+      labels:
+        app: orders
+    spec:
+      containers:
+      - name: orders
+        image: ghcr.io/vfarcic/silly-demo:v1.5.235
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_ENDPOINT
+          value: orders-db-rw
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: app
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: orders-db-app
+              key: username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: orders-db-app
+              key: password
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+        livenessProbe:
+          httpGet:
+            path: /videos
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  namespace: apps
+spec:
+  selector:
+    app: orders
+  ports:
+  - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports
+  namespace: apps
+  labels:
+    app: reports
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: reports
+  template:
+    metadata:
+      labels:
+        app: reports
+    spec:
+      containers:
+      - name: reports
+        image: ghcr.io/vfarcic/silly-demo:v1.5.235
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_ENDPOINT
+          valueFrom:
+            secretKeyRef:
+              name: reports-db
+              key: endpoint
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: app
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: reports-db
+              key: username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: reports-db
+              key: password
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+        livenessProbe:
+          httpGet:
+            path: /videos
+            port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reports
+  namespace: apps
+spec:
+  selector:
+    app: reports
+  ports:
+  - port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: apps
+  namespace: apps
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        name: apps-gateway
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: apps
+  namespace: apps
+spec:
+  gatewayClassName: eg
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: apps
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: orders
+  namespace: apps
+spec:
+  parentRefs:
+  - name: apps
+  hostnames:
+  - orders.example.com
+  rules:
+  - backendRefs:
+    - name: orders
+      port: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: reports
+  namespace: apps
+spec:
+  parentRefs:
+  - name: apps
+  hostnames:
+  - reports.example.com
+  rules:
+  - backendRefs:
+    - name: reports
+      port: 8080

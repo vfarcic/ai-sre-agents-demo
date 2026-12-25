@@ -1,0 +1,27 @@
+apiVersion: holmesgpt.dev/v1alpha1
+kind: ScheduledHealthCheck
+metadata:
+  name: apps-health
+  namespace: holmes
+spec:
+  enabled: true
+  schedule: "*/5 * * * *"
+  mode: alert
+  timeout: 300
+  query: Check the health of everything in the apps namespace (workloads, databases, routes) and report any problem, its root cause, and how to fix it.
+---
+apiVersion: holmesgpt.dev/v1alpha1
+kind: TriggeredHealthCheck
+metadata:
+  name: apps-rollouts
+  namespace: apps
+spec:
+  enabled: true
+  deploymentRollout:
+    selector:
+      matchLabels: {}
+  delaySeconds: 120
+  cooldownSeconds: 300
+  mode: alert
+  timeout: 300
+  query: A Deployment was just rolled out. Check whether the rollout caused any problem in the apps namespace, its root cause, and how to fix it.

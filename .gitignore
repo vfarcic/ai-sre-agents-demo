@@ -1,0 +1,14 @@
+.bin/
+.venv/
+.devbox/
+kubeconfig
+*.key
+aws-creds.conf
+runs
+kubeintellect/
+aws/*.json
+indexes-before.txt
+*.log
+.env
+gcp-creds.json
+azure-creds.json

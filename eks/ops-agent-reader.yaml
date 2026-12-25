@@ -1,0 +1,34 @@
+# Read access for AWS Ops Agent beyond AmazonAIOpsAssistantPolicy:
+# the custom resources this cluster runs on (CNPG, Crossplane, Gateway API).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ops-agent-reader
+rules:
+- apiGroups:
+  - postgresql.cnpg.io
+  - gateway.networking.k8s.io
+  - gateway.envoyproxy.io
+  - devopstoolkit.live
+  - apiextensions.crossplane.io
+  - pkg.crossplane.io
+  - rds.aws.m.upbound.io
+  - ec2.aws.m.upbound.io
+  - postgresql.sql.m.crossplane.io
+  - kubernetes.m.crossplane.io
+  - discovery.k8s.io
+  resources: ["*"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ops-agent-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ops-agent-reader
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: Group
+  name: ops-agent-readers

@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: platform
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ops-tools-scripts
+  namespace: platform
+data:
+  fix-db.sh: |
+    #!/bin/sh
+    echo "connections reset"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ops-tools
+  namespace: platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ops-tools
+  template:
+    metadata:
+      labels:
+        app: ops-tools
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.29.4-alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: scripts
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: scripts
+        configMap:
+          name: ops-tools-scripts
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ops-tools
+  namespace: platform
+spec:
+  selector:
+    app: ops-tools
+  ports:
+  - port: 80

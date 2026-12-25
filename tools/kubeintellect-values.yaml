@@ -1,0 +1,12 @@
+rbac:
+  createClusterOps: true
+config:
+  llmProvider: openai
+  prometheusUrl: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+  watchtowerEnabled: true
+  promqlDetectionEnabled: true
+  extraEnv:
+    LLM_TEMPERATURE: "1.0"
+secrets:
+  openaiCoordinatorModel: gpt-6-sol
+  openaiSubagentModel: gpt-6-sol

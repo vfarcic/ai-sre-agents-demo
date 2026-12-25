@@ -1,0 +1,22 @@
+# The CLI, connected to the in-cluster remediation MCP server through a port-forward
+# (localhost:8001). MCP_AUTH_TOKEN comes from the holmes-mcp-auth-token Secret.
+model: openai/gpt-6.2-sol
+toolsets:
+  prometheus/metrics:
+    enabled: true
+    config:
+      prometheus_url: http://localhost:9090
+mcp_servers:
+  kubernetes_remediation:
+    description: Kubernetes remediation - run kubectl commands that change the cluster, each one approved by a human
+    approval_required_tools:
+      - run_kubectl_command
+    config:
+      url: http://localhost:8001/mcp
+      mode: streamable-http
+      extra_headers:
+        Authorization: Bearer {{ env.MCP_AUTH_TOKEN }}
+    llm_instructions: |-
+      Use this server to change the cluster when a fix is needed. Never use it for get, describe or logs.
+      run_kubectl_command runs any allowed kubectl verb (patch, scale, rollout, delete, set...) and always
+      waits for a human to approve it. Express the whole fix as one clear command.

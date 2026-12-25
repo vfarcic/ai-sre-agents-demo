@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openai/gpt-6.2-sol",
+  "permission": {
+    "edit": "deny",
+    "webfetch": "deny",
+    "bash": {
+      "*": "ask",
+      "kubectl get *": "allow",
+      "kubectl describe *": "allow",
+      "kubectl logs *": "allow",
+      "kubectl top *": "allow",
+      "kubectl events *": "allow",
+      "kubectl explain *": "allow",
+      "kubectl api-resources*": "allow",
+      "kubectl auth can-i *": "allow",
+      "curl -s http://localhost:9090/*": "allow",
+      "curl -sG http://localhost:9090/*": "allow"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+toolsets:
+  cloudnative-pg:
+    description: "Look inside CloudNativePG databases: connections, limits, and locks"
+    prerequisites:
+      - command: "kubectl get clusters.postgresql.cnpg.io --all-namespaces"
+    tools:
+      - name: postgres_connections
+        description: "Show max_connections and the current connections of a CloudNativePG cluster, grouped by state and what they wait on"
+        command: |
+          kubectl --namespace {{ namespace }} exec \
+            $(kubectl --namespace {{ namespace }} get clusters.postgresql.cnpg.io {{ cluster }} --output jsonpath='{.status.currentPrimary}') \
+            --container postgres -- psql --username postgres --command "SHOW max_connections" \
+            --command "SELECT usename, application_name, state, wait_event_type, wait_event, count(*) FROM pg_stat_activity GROUP BY 1, 2, 3, 4, 5 ORDER BY 6 DESC"
+      - name: postgres_locks
+        description: "Show queries in a CloudNativePG cluster that are blocked by other queries, and what blocks them"
+        command: |
+          kubectl --namespace {{ namespace }} exec \
+            $(kubectl --namespace {{ namespace }} get clusters.postgresql.cnpg.io {{ cluster }} --output jsonpath='{.status.currentPrimary}') \
+            --container postgres -- psql --username postgres --command "SELECT pid, application_name, state, now() - query_start AS running_for, pg_blocking_pids(pid) AS blocked_by, left(query, 80) AS query FROM pg_stat_activity WHERE cardinality(pg_blocking_pids(pid)) > 0 OR pid IN (SELECT unnest(pg_blocking_pids(pid)) FROM pg_stat_activity)"

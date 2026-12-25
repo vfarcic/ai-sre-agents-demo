@@ -1,0 +1,16 @@
+apiVersion: devopstoolkit.live/v1beta1
+kind: SQL
+metadata:
+  name: reports-db
+  namespace: apps
+spec:
+  version: "${DB_VERSION}"
+  size: small
+  region: ${DB_REGION}
+  databases:
+    - app
+  crossplane:
+    compositionSelector:
+      matchLabels:
+        provider: ${DB_COMPOSITION}
+        db: postgresql

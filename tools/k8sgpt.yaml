@@ -1,0 +1,43 @@
+apiVersion: core.k8sgpt.ai/v1alpha1
+kind: K8sGPT
+metadata:
+  name: k8sgpt
+  namespace: k8sgpt
+spec:
+  ai:
+    enabled: true
+    backend: openai
+    model: gpt-5.4
+    secret:
+      name: k8sgpt-openai
+      key: openai-api-key
+    autoRemediation:
+      enabled: false
+      resources: []
+      similarityRequirement: "90"
+  analysis:
+    interval: 1m
+  filters:
+    # The 14 analyzers k8sgpt runs by default...
+    - Pod
+    - DaemonSet
+    - Deployment
+    - ReplicaSet
+    - PersistentVolumeClaim
+    - Service
+    - Ingress
+    - StatefulSet
+    - Job
+    - CronJob
+    - Node
+    - ValidatingWebhookConfiguration
+    - MutatingWebhookConfiguration
+    - ConfigMap
+    # ...plus the optional ones that fit this cluster.
+    - GatewayClass
+    - Gateway
+    - HTTPRoute
+    - Log
+    - Storage
+  noCache: false
+  version: v0.4.41

@@ -1,0 +1,10 @@
+install:
+  kagent:
+    values:
+      providers:
+        openAI:
+          model: gpt-6.2-sol
+      kagent-tools:
+        tools:
+          prometheus:
+            url: http://kube-prometheus-stack-prometheus.monitoring:9090

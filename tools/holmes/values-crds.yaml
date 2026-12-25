@@ -1,0 +1,11 @@
+# Read access to the custom resources the chart doesn't cover by default.
+customClusterRoleRules:
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["devopstoolkit.live", "rds.aws.m.upbound.io", "ec2.aws.m.upbound.io", "sql.gcp.m.upbound.io", "resources.azure.com", "dbforpostgresql.azure.com", "postgresql.sql.m.crossplane.io", "kubernetes.m.crossplane.io"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["gateway.envoyproxy.io"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]

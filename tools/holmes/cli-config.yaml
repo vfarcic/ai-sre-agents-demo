@@ -1,0 +1,6 @@
+model: openai/gpt-6.2-sol
+toolsets:
+  prometheus/metrics:
+    enabled: true
+    config:
+      prometheus_url: http://localhost:9090

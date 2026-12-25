@@ -1,0 +1,18 @@
+# Without MODEL, the server and its checks fall back to Holmes' built-in default model,
+# whatever modelList says.
+additionalEnvVars:
+  - name: MODEL
+    value: openai/gpt-6.2-sol
+extraEnvVarsSecrets:
+  - holmes-llm-keys
+modelList:
+  gpt-6.2-sol:
+    model: openai/gpt-6.2-sol
+    api_key: envRef:OPENAI_API_KEY
+toolsets:
+  prometheus/metrics:
+    enabled: true
+    config:
+      prometheus_url: http://kube-prometheus-stack-prometheus.monitoring:9090
+operator:
+  enabled: true

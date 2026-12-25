@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: reports-db-schema
+  namespace: apps
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: psql
+        image: postgres:17.7
+        command: ["psql", "-c", "CREATE TABLE IF NOT EXISTS videos (id TEXT PRIMARY KEY, title TEXT)"]
+        env:
+        - name: PGHOST
+          valueFrom:
+            secretKeyRef:
+              name: reports-db
+              key: endpoint
+        - name: PGUSER
+          valueFrom:
+            secretKeyRef:
+              name: reports-db
+              key: username
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: reports-db
+              key: password
+        - name: PGDATABASE
+          value: app
+        - name: PGSSLMODE
+          value: require

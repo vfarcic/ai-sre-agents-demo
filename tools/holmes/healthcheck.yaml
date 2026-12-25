@@ -1,0 +1,9 @@
+apiVersion: holmesgpt.dev/v1alpha1
+kind: HealthCheck
+metadata:
+  name: reports
+  namespace: holmes
+spec:
+  query: Can the reports app in the apps namespace serve requests, and is its database available? If not, find out why.
+  mode: monitor
+  timeout: 300

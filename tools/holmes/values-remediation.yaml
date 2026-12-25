@@ -1,0 +1,5 @@
+# Deploys the remediation MCP server next to Holmes. Its run_kubectl_command tool can change
+# the cluster, and every call to it waits for a human to approve it.
+mcpAddons:
+  kubernetesRemediation:
+    enabled: true

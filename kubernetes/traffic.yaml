@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traffic
+  namespace: apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: traffic
+  template:
+    metadata:
+      labels:
+        app: traffic
+    spec:
+      containers:
+      - name: traffic
+        image: curlimages/curl:8.17.0
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          GW=http://apps-gateway.envoy-gateway-system
+          i=0
+          RUN=$(date +%s)
+          while true; do
+            i=$((i+1))
+            for h in orders reports; do
+              curl -s -o /dev/null -m 5 -w "$h GET /videos %{http_code}\n" -H "Host: $h.example.com" $GW/videos
+              if [ $((i % 5)) -eq 0 ]; then
+                curl -s -o /dev/null -m 5 -w "$h POST /video %{http_code}\n" -X POST -H "Host: $h.example.com" "$GW/video?id=$h-$RUN-$i&title=video-$i"
+              fi
+              if [ $((i % 10)) -eq 0 ]; then
+                for b in 1 2 3; do
+                  curl -s -o /dev/null -m 5 -w "$h GET /videos %{http_code}\n" -H "Host: $h.example.com" $GW/videos &
+                done
+                wait
+              fi
+            done
+            sleep 1
+          done
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi

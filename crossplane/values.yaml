@@ -1,0 +1,18 @@
+# Activate only the managed resources the compositions create. The default ("*") installs
+# hundreds of AWS CRDs, and the API server alone then needs more than 3 GB of memory.
+provider:
+  defaultActivations:
+    - instances.rds.aws.m.upbound.io
+    - subnetgroups.rds.aws.m.upbound.io
+    - vpcs.ec2.aws.m.upbound.io
+    - subnets.ec2.aws.m.upbound.io
+    - internetgateways.ec2.aws.m.upbound.io
+    - routetables.ec2.aws.m.upbound.io
+    - routes.ec2.aws.m.upbound.io
+    - routetableassociations.ec2.aws.m.upbound.io
+    - mainroutetableassociations.ec2.aws.m.upbound.io
+    - securitygroups.ec2.aws.m.upbound.io
+    - securitygrouprules.ec2.aws.m.upbound.io
+    - "*.sql.gcp.m.upbound.io"
+    - "*.postgresql.sql.m.crossplane.io"
+    - "*.kubernetes.m.crossplane.io"
