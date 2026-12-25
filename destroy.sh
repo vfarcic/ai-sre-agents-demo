@@ -7,7 +7,7 @@ source .env
 
 echo "### The cloud database (Crossplane deletes it and its network)"
 
-kubectl --namespace apps delete sqls.devopstoolkit.live reports-db
+kubectl --namespace apps delete sqls.devopstoolkit.live reports-db --ignore-not-found
 
 if [ "$PROVIDER" = azure ]; then
     kubectl --namespace apps wait flexibleservers.dbforpostgresql.azure.com --all \
@@ -15,10 +15,20 @@ if [ "$PROVIDER" = azure ]; then
     kubectl --namespace apps wait resourcegroups.resources.azure.com --all \
         --for=delete --timeout=1800s
 else
-    # Managed resources are namespaced; without --namespace, the wait finds none and returns
-    # at once, and the credentials below are deleted before Crossplane deletes the database.
-    kubectl --namespace apps wait managed --all --for=delete --timeout=1800s
+    # Wait for the cloud resources (namespaced, hence --namespace). The SQL provider's objects
+    # (the database and user inside PostgreSQL) are left out: their credentials Secret goes
+    # away with the instance, so they can never finish deleting. They go below.
+    for i in $(seq 180); do
+        [ -z "$(kubectl --namespace apps get managed --output name | grep -v postgresql.sql)" ] && break
+        [ $i -eq 180 ] && { echo "cloud resources still there after 30 minutes"; kubectl --namespace apps get managed; exit 1; }
+        sleep 10
+    done
 fi
+
+# The PostgreSQL server is gone, and so is whatever was inside it.
+for RESOURCE in $(kubectl --namespace apps get managed --output name | grep postgresql.sql); do
+    kubectl --namespace apps patch $RESOURCE --type merge --patch '{"metadata":{"finalizers":null}}'
+done
 
 echo "### Credentials for the cloud database ($PROVIDER)"
 
